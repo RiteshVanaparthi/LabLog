@@ -18,7 +18,7 @@ LabLog is an offline-first engineering notebook for students and researchers. It
 
 ## Screenshots
 
-The images below are mobile-sized UI previews based on the implemented Flutter screens, copy, theme, and layout. Their example experiment records are illustrative screenshot content only; LabLog does not pre-populate records. Regenerate the PNGs on Windows with `Get-Content screenshots/render_previews.ps1 -Raw | Invoke-Expression`.
+The images below are generated mobile UI previews based on the implemented Flutter screens, not screenshots captured from a running Android device. Their example experiment records are illustrative; LabLog does not pre-populate records. A connected Android device or emulator is needed to capture genuine app screenshots.
 
 | Dashboard | Experiment list | Experiment details |
 | --- | --- | --- |
@@ -62,4 +62,4 @@ The tests cover model serialization, repository create/update/query/export/casca
 
 ## Limitations
 
-Export uses a flat joined CSV (one row per observation; experiments without observations have a blank observation section). Observation records can be deleted but not edited. Sample records are not created automatically.
+Export uses a flat joined CSV (one row per observation; experiments without observations have a blank observation section). Observations can be edited or deleted, including their dates, notes, measurements, and attached photos. Deleting an observation, its experiment, or all notebook data also removes its locally stored photo files. Sample records are not created automatically.

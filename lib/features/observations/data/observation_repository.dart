@@ -1,4 +1,5 @@
 import '../../../core/database/app_database.dart';
+import '../../../core/utils/observation_photo_storage.dart';
 import '../models/observation.dart';
 
 import 'package:sqflite/sqflite.dart';
@@ -73,8 +74,20 @@ class ObservationRepository {
           await txn.insert('measurements', measurement.toMap(id));
         }
       });
-  Future<void> delete(int id) async =>
-      (await _db).delete('observations', where: 'id = ?', whereArgs: [id]);
+  Future<void> delete(int id) async {
+    final db = await _db;
+    final rows = await db.query(
+      'observations',
+      columns: ['photo_path'],
+      where: 'id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+    await db.delete('observations', where: 'id = ?', whereArgs: [id]);
+    if (rows.isNotEmpty)
+      await ObservationPhotoStorage.delete(rows.first['photo_path'] as String?);
+  }
+
   Future<List<Map<String, Object?>>> exportRows() async {
     final db = await _db;
     return db.rawQuery(

@@ -1,4 +1,5 @@
 import '../../../core/database/app_database.dart';
+import '../../../core/utils/observation_photo_storage.dart';
 import '../models/experiment.dart';
 
 import 'package:sqflite/sqflite.dart';
@@ -29,10 +30,29 @@ class ExperimentRepository {
     return e.id!;
   }
 
-  Future<void> delete(int id) async =>
-      (await _db).delete('experiments', where: 'id = ?', whereArgs: [id]);
-  Future<void> clear() async => (await _db).transaction((txn) async {
-    await txn.delete('observations');
-    await txn.delete('experiments');
-  });
+  Future<void> delete(int id) async {
+    final db = await _db;
+    final photos = await db.query(
+      'observations',
+      columns: ['photo_path'],
+      where: 'experiment_id = ?',
+      whereArgs: [id],
+    );
+    await db.delete('experiments', where: 'id = ?', whereArgs: [id]);
+    await ObservationPhotoStorage.deleteAll(
+      photos.map((row) => row['photo_path'] as String?),
+    );
+  }
+
+  Future<void> clear() async {
+    final db = await _db;
+    final photos = await db.query('observations', columns: ['photo_path']);
+    await db.transaction((txn) async {
+      await txn.delete('observations');
+      await txn.delete('experiments');
+    });
+    await ObservationPhotoStorage.deleteAll(
+      photos.map((row) => row['photo_path'] as String?),
+    );
+  }
 }
