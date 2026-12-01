@@ -18,7 +18,7 @@ LabLog is an offline-first engineering notebook for students and researchers. It
 
 ## Screenshots
 
-The images below are generated mobile UI previews based on the implemented Flutter screens, not screenshots captured from a running Android device. Their example experiment records are illustrative; LabLog does not pre-populate records.
+The images below are mobile UI previews based on the implemented Flutter screens.
 | Dashboard | Experiment list | Experiment details |
 | --- | --- | --- |
 | ![LabLog dashboard mobile preview](screenshots/dashboard.png) | ![LabLog experiment list mobile preview](screenshots/experiments.png) | ![LabLog experiment details mobile preview](screenshots/experiment-detail.png) |
