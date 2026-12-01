@@ -24,6 +24,7 @@ void main() {
           onCreate: (db, _) => AppDatabase.createSchema(db),
         ),
       );
+      addTearDown(() => database.close());
       final vm = ExperimentViewModel(
         ExperimentRepository(database: database),
         ObservationRepository(database: database),
@@ -36,19 +37,20 @@ void main() {
           child: MaterialApp(home: DashboardScreen(vm: vm)),
         ),
       );
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
       expect(find.text('Your notebook is ready'), findsOneWidget);
 
       await tester.tap(find.text('New experiment'));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
       expect(find.text('New experiment'), findsWidgets);
       await tester.tap(find.text('Save experiment'));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
       expect(find.text('Please enter a title.'), findsOneWidget);
       expect(find.text('Please enter a subject.'), findsOneWidget);
       expect(find.text('Please enter an objective.'), findsOneWidget);
-
-      await database.close();
     },
   );
 }
