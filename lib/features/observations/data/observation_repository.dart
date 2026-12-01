@@ -5,9 +5,11 @@ import '../models/observation.dart';
 import 'package:sqflite/sqflite.dart';
 
 class ObservationRepository {
-  ObservationRepository({this.database});
+  ObservationRepository({this.database, ObservationPhotoStorage? photoStorage})
+    : photoStorage = photoStorage ?? ObservationPhotoStorage();
 
   final Database? database;
+  final ObservationPhotoStorage photoStorage;
   Future<Database> get _db async {
     final injected = database;
     if (injected != null) return injected;
@@ -85,7 +87,7 @@ class ObservationRepository {
     );
     await db.delete('observations', where: 'id = ?', whereArgs: [id]);
     if (rows.isNotEmpty) {
-      await ObservationPhotoStorage.delete(rows.first['photo_path'] as String?);
+      await photoStorage.delete(rows.first['photo_path'] as String?);
     }
   }
 

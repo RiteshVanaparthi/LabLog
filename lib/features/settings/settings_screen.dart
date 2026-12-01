@@ -1,12 +1,12 @@
 import 'dart:io';
 
-import 'package:csv/csv.dart';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:provider/provider.dart';
 
 import '../../features/experiments/viewmodels/experiment_view_model.dart';
+import '../../features/observations/data/observation_csv_export.dart';
 import '../../core/theme/theme_controller.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -15,29 +15,7 @@ class SettingsScreen extends StatelessWidget {
   Future<void> _export(BuildContext context) async {
     try {
       final rows = await vm.observations.exportRows();
-      const headers = [
-        'experiment_id',
-        'title',
-        'subject',
-        'objective',
-        'hypothesis',
-        'procedure',
-        'conclusion',
-        'status',
-        'created_at',
-        'updated_at',
-        'observation_id',
-        'observed_at',
-        'note',
-        'measurement_name',
-        'measurement_value',
-        'measurement_unit',
-        'measurements',
-      ];
-      final csv = const ListToCsvConverter().convert([
-        headers,
-        ...rows.map((r) => headers.map((h) => r[h]).toList()),
-      ]);
+      final csv = observationsToCsv(rows);
       final dir = await getApplicationDocumentsDirectory();
       final file = File(
         '${dir.path}/lablog_export_${DateTime.now().millisecondsSinceEpoch}.csv',
@@ -85,7 +63,7 @@ class SettingsScreen extends StatelessWidget {
             leading: Icon(Icons.menu_book_outlined),
             title: Text('LabLog'),
             subtitle: Text(
-              'Offline-first engineering notebook · Version 1.1.11',
+              'Offline-first engineering notebook · Version 2.4.0',
             ),
           ),
         ),

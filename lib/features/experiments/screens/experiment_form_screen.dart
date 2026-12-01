@@ -96,43 +96,48 @@ class _ExperimentFormScreenState extends State<ExperimentFormScreen> {
     ),
     body: Form(
       key: form,
-      child: ListView(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
-        children: [
-          for (final field in fields)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 14),
-              child: TextFormField(
-                controller: controllers[field],
-                maxLines: ['title', 'subject', 'tags'].contains(field) ? 1 : 3,
-                decoration: InputDecoration(
-                  labelText:
-                      '${_label(field)}'
-                      '${_required(field) ? ' *' : ''}',
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final field in fields)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: TextFormField(
+                  controller: controllers[field],
+                  maxLines: ['title', 'subject', 'tags'].contains(field)
+                      ? 1
+                      : 3,
+                  decoration: InputDecoration(
+                    labelText:
+                        '${_label(field)}'
+                        '${_required(field) ? ' *' : ''}',
+                  ),
+                  validator: _required(field)
+                      ? (value) => value == null || value.trim().isEmpty
+                            ? 'Please enter ${field == 'objective' ? 'an' : 'a'} ${_label(field).toLowerCase()}.'
+                            : null
+                      : null,
                 ),
-                validator: _required(field)
-                    ? (value) => value == null || value.trim().isEmpty
-                          ? 'Please enter ${field == 'objective' ? 'an' : 'a'} ${_label(field).toLowerCase()}.'
-                          : null
-                    : null,
               ),
+            DropdownButtonFormField<String>(
+              initialValue: status,
+              decoration: const InputDecoration(labelText: 'Status'),
+              items: const [
+                DropdownMenuItem(value: 'draft', child: Text('Draft')),
+                DropdownMenuItem(value: 'ongoing', child: Text('Ongoing')),
+                DropdownMenuItem(value: 'completed', child: Text('Completed')),
+              ],
+              onChanged: (value) => setState(() => status = value!),
             ),
-          DropdownButtonFormField<String>(
-            initialValue: status,
-            decoration: const InputDecoration(labelText: 'Status'),
-            items: const [
-              DropdownMenuItem(value: 'draft', child: Text('Draft')),
-              DropdownMenuItem(value: 'ongoing', child: Text('Ongoing')),
-              DropdownMenuItem(value: 'completed', child: Text('Completed')),
-            ],
-            onChanged: (value) => setState(() => status = value!),
-          ),
-          const SizedBox(height: 20),
-          FilledButton(
-            onPressed: saving ? null : _save,
-            child: Text(saving ? 'Saving…' : 'Save experiment'),
-          ),
-        ],
+            const SizedBox(height: 20),
+            FilledButton(
+              onPressed: saving ? null : _save,
+              child: Text(saving ? 'Saving…' : 'Save experiment'),
+            ),
+          ],
+        ),
       ),
     ),
   );

@@ -1,11 +1,11 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/utils/observation_photo_storage.dart';
 import '../../experiments/viewmodels/experiment_view_model.dart';
 import '../models/observation.dart';
 
@@ -25,6 +25,8 @@ class _ObservationFormScreenState extends State<ObservationFormScreen> {
   final form = GlobalKey<FormState>();
   final note = TextEditingController();
   final measurements = <_MeasurementInput>[];
+  final photoStorage = ObservationPhotoStorage();
+  late final photoDraft = ObservationPhotoDraft(photoStorage);
   DateTime date = DateTime.now();
   String? photoPath;
   @override
@@ -40,6 +42,7 @@ class _ObservationFormScreenState extends State<ObservationFormScreen> {
 
   @override
   void dispose() {
+    unawaited(photoDraft.discard());
     note.dispose();
     for (final row in measurements) {
       row.dispose();
@@ -82,7 +85,7 @@ class _ObservationFormScreenState extends State<ObservationFormScreen> {
               children: [
                 Image.file(File(photoPath!), height: 180, fit: BoxFit.cover),
                 TextButton.icon(
-                  onPressed: () => setState(() => photoPath = null),
+                  onPressed: _removePhoto,
                   icon: const Icon(Icons.delete_outline),
                   label: const Text('Remove photo'),
                 ),
@@ -194,19 +197,18 @@ class _ObservationFormScreenState extends State<ObservationFormScreen> {
       imageQuality: 85,
     );
     if (!mounted || photo == null) return;
-    final docs = await getApplicationDocumentsDirectory();
-    final folder = Directory(p.join(docs.path, 'observation_photos'));
-    await folder.create(recursive: true);
-    final ext = p.extension(photo.path).isEmpty
-        ? '.jpg'
-        : p.extension(photo.path);
-    final savedPath = p.join(
-      folder.path,
-      '${DateTime.now().microsecondsSinceEpoch}$ext',
-    );
-    await File(photo.path).copy(savedPath);
-    if (!mounted) return;
+    final savedPath = await photoStorage.copy(photo.path);
+    if (!mounted) {
+      await photoStorage.delete(savedPath);
+      return;
+    }
     setState(() => photoPath = savedPath);
+    await photoDraft.replace(savedPath);
+  }
+
+  Future<void> _removePhoto() async {
+    setState(() => photoPath = null);
+    await photoDraft.remove();
   }
 
   Future<void> _save() async {
@@ -236,8 +238,11 @@ class _ObservationFormScreenState extends State<ObservationFormScreen> {
             .toList(),
       ),
     );
+    photoDraft.commit();
     final oldPhoto = widget.observation?.photoPath;
-    if (oldPhoto != null && oldPhoto != photoPath) await _deletePhoto(oldPhoto);
+    if (oldPhoto != null && oldPhoto != photoPath) {
+      await photoStorage.delete(oldPhoto);
+    }
     if (mounted) navigator.pop();
   }
 }
@@ -257,15 +262,6 @@ class _MeasurementInput {
     name.dispose();
     value.dispose();
     unit.dispose();
-  }
-}
-
-Future<void> _deletePhoto(String path) async {
-  final docs = await getApplicationDocumentsDirectory();
-  final folder = p.join(docs.path, 'observation_photos');
-  if (p.isWithin(folder, path)) {
-    final file = File(path);
-    if (await file.exists()) await file.delete();
   }
 }
 

@@ -5,9 +5,11 @@ import '../models/experiment.dart';
 import 'package:sqflite/sqflite.dart';
 
 class ExperimentRepository {
-  ExperimentRepository({this.database});
+  ExperimentRepository({this.database, ObservationPhotoStorage? photoStorage})
+    : photoStorage = photoStorage ?? ObservationPhotoStorage();
 
   final Database? database;
+  final ObservationPhotoStorage photoStorage;
   Future<Database> get _db async {
     final injected = database;
     if (injected != null) return injected;
@@ -39,7 +41,7 @@ class ExperimentRepository {
       whereArgs: [id],
     );
     await db.delete('experiments', where: 'id = ?', whereArgs: [id]);
-    await ObservationPhotoStorage.deleteAll(
+    await photoStorage.deleteAll(
       photos.map((row) => row['photo_path'] as String?),
     );
   }
@@ -51,7 +53,7 @@ class ExperimentRepository {
       await txn.delete('observations');
       await txn.delete('experiments');
     });
-    await ObservationPhotoStorage.deleteAll(
+    await photoStorage.deleteAll(
       photos.map((row) => row['photo_path'] as String?),
     );
   }

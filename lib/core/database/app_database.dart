@@ -18,28 +18,32 @@ class AppDatabase {
       onCreate: (db, version) async {
         await createSchema(db);
       },
-      onUpgrade: (db, oldVersion, newVersion) async {
-        if (oldVersion < 2) {
-          await db.execute('ALTER TABLE experiments ADD COLUMN tags TEXT');
-        }
-        if (oldVersion < 3) {
-          await db.execute(
-            '''CREATE TABLE measurements (id INTEGER PRIMARY KEY AUTOINCREMENT, observation_id INTEGER NOT NULL, name TEXT NOT NULL, value REAL NOT NULL, unit TEXT, FOREIGN KEY (observation_id) REFERENCES observations(id) ON DELETE CASCADE)''',
-          );
-          await db.execute(
-            'CREATE INDEX idx_measurements_observation ON measurements(observation_id)',
-          );
-          await db.execute(
-            '''INSERT INTO measurements(observation_id, name, value, unit) SELECT id, measurement_name, measurement_value, measurement_unit FROM observations WHERE measurement_name IS NOT NULL AND measurement_value IS NOT NULL''',
-          );
-        }
-        if (oldVersion < 4) {
-          await db.execute(
-            'ALTER TABLE observations ADD COLUMN photo_path TEXT',
-          );
-        }
-      },
+      onUpgrade: upgradeSchema,
     );
+  }
+
+  static Future<void> upgradeSchema(
+    DatabaseExecutor db,
+    int oldVersion,
+    int newVersion,
+  ) async {
+    if (oldVersion < 2) {
+      await db.execute('ALTER TABLE experiments ADD COLUMN tags TEXT');
+    }
+    if (oldVersion < 3) {
+      await db.execute(
+        '''CREATE TABLE measurements (id INTEGER PRIMARY KEY AUTOINCREMENT, observation_id INTEGER NOT NULL, name TEXT NOT NULL, value REAL NOT NULL, unit TEXT, FOREIGN KEY (observation_id) REFERENCES observations(id) ON DELETE CASCADE)''',
+      );
+      await db.execute(
+        'CREATE INDEX idx_measurements_observation ON measurements(observation_id)',
+      );
+      await db.execute(
+        '''INSERT INTO measurements(observation_id, name, value, unit) SELECT id, measurement_name, measurement_value, measurement_unit FROM observations WHERE measurement_name IS NOT NULL AND measurement_value IS NOT NULL''',
+      );
+    }
+    if (oldVersion < 4) {
+      await db.execute('ALTER TABLE observations ADD COLUMN photo_path TEXT');
+    }
   }
 
   static Future<void> createSchema(DatabaseExecutor db) async {
