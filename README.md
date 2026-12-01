@@ -39,9 +39,6 @@ flutter run
 
 The Android Gradle project is included. Flutter creates `android/local.properties` for the local SDK during a normal Flutter build.
 
-## Screenshots
-
-Screenshots can be added here after launching the app on an Android emulator or device.
 
 ## Tests and checks
 
