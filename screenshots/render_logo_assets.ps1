@@ -38,15 +38,16 @@ $background = [System.Drawing.SolidBrush]::new((Hex '#102829'))
 $g.FillPath($background, $path)
 $background.Dispose()
 $path.Dispose()
-Line $g '#F3F1E8' 26 122 110 122 390
-Line $g '#F3F1E8' 26 122 390 390 390
-Line $g '#7FE3C3' 22 183 318 249 252
-Line $g '#7FE3C3' 22 249 252 310 289
-Line $g '#7FE3C3' 22 310 289 380 180
-Dot $g '#F3F1E8' 183 318 12
-Dot $g '#F3F1E8' 249 252 12
-Dot $g '#F3F1E8' 310 289 12
-Dot $g '#7FE3C3' 380 180 18
+Line $g '#F3F1E8' 26 126 106 126 390
+Line $g '#F3F1E8' 26 126 390 400 390
+Line $g '#F3F1E8' 26 218 218 218 390
+Line $g '#7FE3C3' 22 255 322 291 267
+Line $g '#7FE3C3' 22 291 267 334 301
+Line $g '#7FE3C3' 22 334 301 388 205
+Dot $g '#F3F1E8' 255 322 12
+Dot $g '#F3F1E8' 291 267 12
+Dot $g '#F3F1E8' 334 301 12
+Dot $g '#7FE3C3' 388 205 18
 $bitmap.Save((Join-Path $brand 'lablog-mark.png'), [System.Drawing.Imaging.ImageFormat]::Png)
 $g.Dispose()
 $bitmap.Dispose()
