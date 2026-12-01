@@ -212,7 +212,6 @@ class _ExperimentDetailScreenState extends State<ExperimentDetailScreen> {
                             ),
                             subtitle: Text(details.join('\n')),
                             trailing: Wrap(
-                              mainAxisSize: MainAxisSize.min,
                               children: [
                                 IconButton(
                                   icon: const Icon(Icons.edit_outlined),

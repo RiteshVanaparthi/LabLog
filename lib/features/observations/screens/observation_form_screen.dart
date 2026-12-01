@@ -243,6 +243,8 @@ class _ObservationFormScreenState extends State<ObservationFormScreen> {
 }
 
 class _MeasurementInput {
+  _MeasurementInput();
+
   factory _MeasurementInput.from(Measurement measurement) => _MeasurementInput()
     ..name.text = measurement.name
     ..value.text = measurement.value.toString()
