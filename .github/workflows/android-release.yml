@@ -47,8 +47,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: lablog-android-apk
-      - run: mv app-release.apk LabLog-${GITHUB_REF_NAME}.apk
       - name: Publish APK release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" "LabLog-${GITHUB_REF_NAME}.apk" --title "LabLog $GITHUB_REF_NAME" --notes "Install the APK on an Android device."
+        run: gh release create "$GITHUB_REF_NAME" app-release.apk --title "LabLog $GITHUB_REF_NAME" --notes "Install the APK on an Android device."
