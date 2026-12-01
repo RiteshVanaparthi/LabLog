@@ -84,8 +84,9 @@ class ObservationRepository {
       limit: 1,
     );
     await db.delete('observations', where: 'id = ?', whereArgs: [id]);
-    if (rows.isNotEmpty)
+    if (rows.isNotEmpty) {
       await ObservationPhotoStorage.delete(rows.first['photo_path'] as String?);
+    }
   }
 
   Future<List<Map<String, Object?>>> exportRows() async {

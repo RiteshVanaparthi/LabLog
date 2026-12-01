@@ -85,7 +85,7 @@ class SettingsScreen extends StatelessWidget {
             leading: Icon(Icons.menu_book_outlined),
             title: Text('LabLog'),
             subtitle: Text(
-              'Offline-first engineering notebook · Version 1.1.9',
+              'Offline-first engineering notebook · Version 1.1.10',
             ),
           ),
         ),
