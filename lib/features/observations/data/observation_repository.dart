@@ -53,7 +53,13 @@ class ObservationRepository {
 
   Future<void> save(Observation o) async =>
       (await _db).transaction((txn) async {
-        final id = await txn.insert('observations', o.toMap());
+        final id = o.id == null
+            ? await txn.insert('observations', o.toMap())
+            : o.id!;
+        if (o.id != null) {
+          await txn.update('observations', o.toMap(), where: 'id = ?', whereArgs: [id]);
+          await txn.delete('measurements', where: 'observation_id = ?', whereArgs: [id]);
+        }
         for (final measurement in o.measurements) {
           await txn.insert('measurements', measurement.toMap(id));
         }

@@ -50,4 +50,10 @@ jobs:
       - name: Publish APK release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" app-release.apk --title "LabLog $GITHUB_REF_NAME" --notes "Install the APK on an Android device."
+        run: |
+          gh release create "$GITHUB_REF_NAME" app-release.apk --title "LabLog $GITHUB_REF_NAME" --notes "## Changelog
+          - Persist observation photos in app documents storage; safely replace or remove attachments.
+          - Edit observation dates, notes, measurements, and photos.
+          - Prevent duplicate legacy measurement display.
+
+          Install app-release.apk on Android 6.0 (API 23) or newer."

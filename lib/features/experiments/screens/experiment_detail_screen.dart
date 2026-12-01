@@ -187,7 +187,8 @@ class _ExperimentDetailScreenState extends State<ExperimentDetailScreen> {
                       ...observation.measurements.map(
                         (m) => '${m.name}: ${m.value} ${m.unit ?? ''}',
                       ),
-                      if (observation.measurementName?.isNotEmpty == true)
+                      if (observation.measurements.isEmpty &&
+                          observation.measurementName?.isNotEmpty == true)
                         '${observation.measurementName}: '
                             '${observation.measurementValue} '
                             '${observation.measurementUnit ?? ''}',
@@ -210,7 +211,12 @@ class _ExperimentDetailScreenState extends State<ExperimentDetailScreen> {
                               ),
                             ),
                             subtitle: Text(details.join('\n')),
-                            trailing: IconButton(
+                            trailing: Wrap(mainAxisSize: MainAxisSize.min, children: [
+                              IconButton(icon: const Icon(Icons.edit_outlined), onPressed: () async {
+                                await Navigator.push<void>(context, MaterialPageRoute<void>(builder: (_) => ObservationFormScreen(experimentId: experiment.id!, observation: observation)));
+                                if (context.mounted) reload();
+                              }),
+                              IconButton(
                               icon: const Icon(Icons.delete_outline),
                               onPressed: () async {
                                 final confirmed = await showDialog<bool>(
@@ -241,7 +247,7 @@ class _ExperimentDetailScreenState extends State<ExperimentDetailScreen> {
                                   reload();
                                 }
                               },
-                            ),
+                            )]),
                           ),
                         ],
                       ),

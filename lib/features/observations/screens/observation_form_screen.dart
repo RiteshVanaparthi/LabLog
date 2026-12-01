@@ -2,14 +2,17 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 
 import '../../experiments/viewmodels/experiment_view_model.dart';
 import '../models/observation.dart';
 
 class ObservationFormScreen extends StatefulWidget {
-  const ObservationFormScreen({super.key, required this.experimentId});
+  const ObservationFormScreen({super.key, required this.experimentId, this.observation});
   final int experimentId;
+  final Observation? observation;
   @override
   State<ObservationFormScreen> createState() => _ObservationFormScreenState();
 }
@@ -21,6 +24,16 @@ class _ObservationFormScreenState extends State<ObservationFormScreen> {
   DateTime date = DateTime.now();
   String? photoPath;
   @override
+  void initState() {
+    super.initState();
+    final item = widget.observation;
+    if (item == null) return;
+    date = DateTime.parse(item.observedAt);
+    note.text = item.note ?? '';
+    photoPath = item.photoPath;
+    measurements.addAll(item.measurements.map(_MeasurementInput.from));
+  }
+  @override
   void dispose() {
     note.dispose();
     for (final row in measurements) {
@@ -31,7 +44,7 @@ class _ObservationFormScreenState extends State<ObservationFormScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Add observation')),
+    appBar: AppBar(title: Text(widget.observation == null ? 'Add observation' : 'Edit observation')),
     body: Form(
       key: form,
       child: ListView(
@@ -56,7 +69,7 @@ class _ObservationFormScreenState extends State<ObservationFormScreen> {
             ),
           ),
           if (photoPath != null)
-            Image.file(File(photoPath!), height: 180, fit: BoxFit.cover),
+            Column(children: [Image.file(File(photoPath!), height: 180, fit: BoxFit.cover), TextButton.icon(onPressed: () => setState(() => photoPath = null), icon: const Icon(Icons.delete_outline), label: const Text('Remove photo'))]),
           const SizedBox(height: 12),
           for (var i = 0; i < measurements.length; i++) _measurementRow(i),
           TextButton.icon(
@@ -66,7 +79,7 @@ class _ObservationFormScreenState extends State<ObservationFormScreen> {
             label: const Text('Add measurement'),
           ),
           const SizedBox(height: 18),
-          FilledButton(onPressed: _save, child: const Text('Save observation')),
+          FilledButton(onPressed: _save, child: Text(widget.observation == null ? 'Save observation' : 'Save changes')),
         ],
       ),
     ),
@@ -158,14 +171,22 @@ class _ObservationFormScreenState extends State<ObservationFormScreen> {
       imageQuality: 85,
     );
     if (!mounted || photo == null) return;
-    setState(() => photoPath = photo.path);
+    final docs = await getApplicationDocumentsDirectory();
+    final folder = Directory(p.join(docs.path, 'observation_photos'));
+    await folder.create(recursive: true);
+    final ext = p.extension(photo.path).isEmpty ? '.jpg' : p.extension(photo.path);
+    final savedPath = p.join(folder.path, '${DateTime.now().microsecondsSinceEpoch}$ext');
+    await File(photo.path).copy(savedPath);
+    if (!mounted) return;
+    setState(() => photoPath = savedPath);
   }
 
   Future<void> _save() async {
     if (!form.currentState!.validate()) return;
     final navigator = Navigator.of(context);
-    await context.read<ExperimentViewModel>().addObservation(
-      Observation(
+    final vm = context.read<ExperimentViewModel>();
+    await vm.observations.save(Observation(
+        id: widget.observation?.id,
         experimentId: widget.experimentId,
         observedAt: date.toIso8601String(),
         note: note.text.trim().emptyToNull,
@@ -184,13 +205,19 @@ class _ObservationFormScreenState extends State<ObservationFormScreen> {
               ),
             )
             .toList(),
-      ),
-    );
+      ));
+    final oldPhoto = widget.observation?.photoPath;
+    if (oldPhoto != null && oldPhoto != photoPath) await _deletePhoto(oldPhoto);
     if (mounted) navigator.pop();
   }
 }
 
 class _MeasurementInput {
+  factory _MeasurementInput.from(Measurement measurement) => _MeasurementInput()
+    ..name.text = measurement.name
+    ..value.text = measurement.value.toString()
+    ..unit.text = measurement.unit ?? '';
+
   final name = TextEditingController();
   final value = TextEditingController();
   final unit = TextEditingController();
@@ -198,6 +225,15 @@ class _MeasurementInput {
     name.dispose();
     value.dispose();
     unit.dispose();
+  }
+}
+
+Future<void> _deletePhoto(String path) async {
+  final docs = await getApplicationDocumentsDirectory();
+  final folder = p.join(docs.path, 'observation_photos');
+  if (p.isWithin(folder, path)) {
+    final file = File(path);
+    if (await file.exists()) await file.delete();
   }
 }
 
