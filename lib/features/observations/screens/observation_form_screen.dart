@@ -10,7 +10,11 @@ import '../../experiments/viewmodels/experiment_view_model.dart';
 import '../models/observation.dart';
 
 class ObservationFormScreen extends StatefulWidget {
-  const ObservationFormScreen({super.key, required this.experimentId, this.observation});
+  const ObservationFormScreen({
+    super.key,
+    required this.experimentId,
+    this.observation,
+  });
   final int experimentId;
   final Observation? observation;
   @override
@@ -33,6 +37,7 @@ class _ObservationFormScreenState extends State<ObservationFormScreen> {
     photoPath = item.photoPath;
     measurements.addAll(item.measurements.map(_MeasurementInput.from));
   }
+
   @override
   void dispose() {
     note.dispose();
@@ -44,7 +49,11 @@ class _ObservationFormScreenState extends State<ObservationFormScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(widget.observation == null ? 'Add observation' : 'Edit observation')),
+    appBar: AppBar(
+      title: Text(
+        widget.observation == null ? 'Add observation' : 'Edit observation',
+      ),
+    ),
     body: Form(
       key: form,
       child: ListView(
@@ -69,7 +78,16 @@ class _ObservationFormScreenState extends State<ObservationFormScreen> {
             ),
           ),
           if (photoPath != null)
-            Column(children: [Image.file(File(photoPath!), height: 180, fit: BoxFit.cover), TextButton.icon(onPressed: () => setState(() => photoPath = null), icon: const Icon(Icons.delete_outline), label: const Text('Remove photo'))]),
+            Column(
+              children: [
+                Image.file(File(photoPath!), height: 180, fit: BoxFit.cover),
+                TextButton.icon(
+                  onPressed: () => setState(() => photoPath = null),
+                  icon: const Icon(Icons.delete_outline),
+                  label: const Text('Remove photo'),
+                ),
+              ],
+            ),
           const SizedBox(height: 12),
           for (var i = 0; i < measurements.length; i++) _measurementRow(i),
           TextButton.icon(
@@ -79,7 +97,12 @@ class _ObservationFormScreenState extends State<ObservationFormScreen> {
             label: const Text('Add measurement'),
           ),
           const SizedBox(height: 18),
-          FilledButton(onPressed: _save, child: Text(widget.observation == null ? 'Save observation' : 'Save changes')),
+          FilledButton(
+            onPressed: _save,
+            child: Text(
+              widget.observation == null ? 'Save observation' : 'Save changes',
+            ),
+          ),
         ],
       ),
     ),
@@ -174,8 +197,13 @@ class _ObservationFormScreenState extends State<ObservationFormScreen> {
     final docs = await getApplicationDocumentsDirectory();
     final folder = Directory(p.join(docs.path, 'observation_photos'));
     await folder.create(recursive: true);
-    final ext = p.extension(photo.path).isEmpty ? '.jpg' : p.extension(photo.path);
-    final savedPath = p.join(folder.path, '${DateTime.now().microsecondsSinceEpoch}$ext');
+    final ext = p.extension(photo.path).isEmpty
+        ? '.jpg'
+        : p.extension(photo.path);
+    final savedPath = p.join(
+      folder.path,
+      '${DateTime.now().microsecondsSinceEpoch}$ext',
+    );
     await File(photo.path).copy(savedPath);
     if (!mounted) return;
     setState(() => photoPath = savedPath);
@@ -185,7 +213,8 @@ class _ObservationFormScreenState extends State<ObservationFormScreen> {
     if (!form.currentState!.validate()) return;
     final navigator = Navigator.of(context);
     final vm = context.read<ExperimentViewModel>();
-    await vm.observations.save(Observation(
+    await vm.observations.save(
+      Observation(
         id: widget.observation?.id,
         experimentId: widget.experimentId,
         observedAt: date.toIso8601String(),
@@ -205,7 +234,8 @@ class _ObservationFormScreenState extends State<ObservationFormScreen> {
               ),
             )
             .toList(),
-      ));
+      ),
+    );
     final oldPhoto = widget.observation?.photoPath;
     if (oldPhoto != null && oldPhoto != photoPath) await _deletePhoto(oldPhoto);
     if (mounted) navigator.pop();

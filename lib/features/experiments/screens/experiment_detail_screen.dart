@@ -211,43 +211,64 @@ class _ExperimentDetailScreenState extends State<ExperimentDetailScreen> {
                               ),
                             ),
                             subtitle: Text(details.join('\n')),
-                            trailing: Wrap(mainAxisSize: MainAxisSize.min, children: [
-                              IconButton(icon: const Icon(Icons.edit_outlined), onPressed: () async {
-                                await Navigator.push<void>(context, MaterialPageRoute<void>(builder: (_) => ObservationFormScreen(experimentId: experiment.id!, observation: observation)));
-                                if (context.mounted) reload();
-                              }),
-                              IconButton(
-                              icon: const Icon(Icons.delete_outline),
-                              onPressed: () async {
-                                final confirmed = await showDialog<bool>(
-                                  context: context,
-                                  builder: (dialogContext) => AlertDialog(
-                                    title: const Text('Delete observation?'),
-                                    actions: [
-                                      TextButton(
-                                        onPressed: () =>
-                                            Navigator.pop(dialogContext, false),
-                                        child: const Text('Cancel'),
+                            trailing: Wrap(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                IconButton(
+                                  icon: const Icon(Icons.edit_outlined),
+                                  onPressed: () async {
+                                    await Navigator.push<void>(
+                                      context,
+                                      MaterialPageRoute<void>(
+                                        builder: (_) => ObservationFormScreen(
+                                          experimentId: experiment.id!,
+                                          observation: observation,
+                                        ),
                                       ),
-                                      FilledButton(
-                                        onPressed: () =>
-                                            Navigator.pop(dialogContext, true),
-                                        child: const Text('Delete'),
+                                    );
+                                    if (context.mounted) reload();
+                                  },
+                                ),
+                                IconButton(
+                                  icon: const Icon(Icons.delete_outline),
+                                  onPressed: () async {
+                                    final confirmed = await showDialog<bool>(
+                                      context: context,
+                                      builder: (dialogContext) => AlertDialog(
+                                        title: const Text(
+                                          'Delete observation?',
+                                        ),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () => Navigator.pop(
+                                              dialogContext,
+                                              false,
+                                            ),
+                                            child: const Text('Cancel'),
+                                          ),
+                                          FilledButton(
+                                            onPressed: () => Navigator.pop(
+                                              dialogContext,
+                                              true,
+                                            ),
+                                            child: const Text('Delete'),
+                                          ),
+                                        ],
                                       ),
-                                    ],
-                                  ),
-                                );
-                                if (confirmed == true &&
-                                    observation.id != null &&
-                                    context.mounted) {
-                                  await context
-                                      .read<ExperimentViewModel>()
-                                      .observations
-                                      .delete(observation.id!);
-                                  reload();
-                                }
-                              },
-                            )]),
+                                    );
+                                    if (confirmed == true &&
+                                        observation.id != null &&
+                                        context.mounted) {
+                                      await context
+                                          .read<ExperimentViewModel>()
+                                          .observations
+                                          .delete(observation.id!);
+                                      reload();
+                                    }
+                                  },
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
