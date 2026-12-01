@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 jobs:
-  release:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,8 +21,33 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze
       - run: flutter test
+
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+          cache: true
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: flutter analyze
       - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lablog-android-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+
+  publish:
+    needs: apk
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: lablog-android-apk
+      - run: mv app-release.apk LabLog-${GITHUB_REF_NAME}.apk
       - name: Publish APK release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" build/app/outputs/flutter-apk/app-release.apk --title "LabLog $GITHUB_REF_NAME" --notes "Install the APK on an Android device."
+        run: gh release create "$GITHUB_REF_NAME" "LabLog-${GITHUB_REF_NAME}.apk" --title "LabLog $GITHUB_REF_NAME" --notes "Install the APK on an Android device."
