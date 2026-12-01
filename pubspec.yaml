@@ -24,3 +24,5 @@ dev_dependencies:
   sqflite_common_ffi: ^2.3.6
 flutter:
   uses-material-design: true
+  assets:
+    - assets/brand/lablog-mark.png

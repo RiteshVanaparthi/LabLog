@@ -14,9 +14,20 @@ class DashboardScreen extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'LabLog',
-          style: TextStyle(fontWeight: FontWeight.w800),
+        title: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(9),
+              child: Image.asset(
+                'assets/brand/lablog-mark.png',
+                width: 32,
+                height: 32,
+                fit: BoxFit.cover,
+              ),
+            ),
+            const SizedBox(width: 10),
+            const Text('LabLog', style: TextStyle(fontWeight: FontWeight.w800)),
+          ],
         ),
         actions: [
           IconButton(

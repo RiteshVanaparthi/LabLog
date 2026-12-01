@@ -143,7 +143,15 @@ function Draw-Header($g, [string] $title, [string] $kind = 'plain') {
         DrawLine $g '#424A47' 394 58 394 66 1.2
         DrawLine $g '#424A47' 398 58 398 66 1.2
     } else {
-        DrawText $g $title 20 43 20 $script:ink $true 340
+        if ($kind -eq 'dashboard') {
+            $mark = [System.Drawing.Image]::FromFile((Join-Path (Get-Location) 'assets/brand/lablog-mark.png'))
+            $g.DrawImage($mark, 20, 41, 34, 34)
+            $mark.Dispose()
+            $titleX = 63
+        } else {
+            $titleX = 20
+        }
+        DrawText $g $title $titleX 43 20 $script:ink $true 300
         if ($kind -eq 'dashboard') {
             DrawLine $g '#424A47' 375 51 393 51 1.8
             DrawLine $g '#424A47' 375 59 393 59 1.8

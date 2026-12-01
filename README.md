@@ -1,5 +1,7 @@
 # LabLog
 
+<img src="assets/brand/lablog-mark.png" width="88" alt="LabLog logo">
+
 LabLog is an offline-first engineering notebook for students and researchers. It stores structured experiments and dated observations locally on Android so notes remain available without a network connection.
 
 ## Features
