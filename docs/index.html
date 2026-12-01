@@ -10,7 +10,7 @@
     * { box-sizing: border-box; }
     body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif; }
     main { width:min(720px,100% - 32px); margin:12vh auto 48px; }
-    .mark { display:grid; place-items:center; width:58px; height:58px; border-radius:18px; color:white; background:var(--green); font-size:28px; }
+    .mark { display:block; width:58px; height:58px; border-radius:18px; }
     h1 { margin:28px 0 8px; font-size:clamp(2.3rem,8vw,4rem); letter-spacing:-.05em; line-height:1.02; }
     p { color:var(--muted); }
     .card { margin-top:32px; padding:26px; border-radius:24px; background:var(--card); box-shadow:0 12px 40px #17312b0b; }
@@ -23,7 +23,7 @@
 </head>
 <body>
   <main>
-    <div class="mark" aria-hidden="true">L</div>
+    <img class="mark" src="../assets/brand/lablog-logo.svg" alt="LabLog double-L logo">
     <h1>Keep every experiment in view.</h1>
     <p>LabLog is an offline-first engineering notebook for recording experiments, dated observations, and measurements.</p>
     <section class="card" aria-labelledby="download-title">
