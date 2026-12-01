@@ -14,6 +14,14 @@ LabLog is an offline-first engineering notebook for students and researchers. It
 - CSV export with experiment and observation headers, saved in app documents and shared through Android's share sheet
 - Local SQLite persistence, cascading experiment deletion, and confirmed clear-all action
 
+## Screenshots
+
+The images below are mobile-sized UI previews based on the implemented Flutter screens, copy, theme, and layout. Their example experiment records are illustrative screenshot content only; LabLog does not pre-populate records. Regenerate the PNGs on Windows with `Get-Content screenshots/render_previews.ps1 -Raw | Invoke-Expression`.
+
+| Dashboard | Experiment list | Experiment details |
+| --- | --- | --- |
+| ![LabLog dashboard mobile preview](screenshots/dashboard.png) | ![LabLog experiment list mobile preview](screenshots/experiments.png) | ![LabLog experiment details mobile preview](screenshots/experiment-detail.png) |
+
 ## Stack and architecture
 
 Flutter and Dart with Material 3, Provider/ChangeNotifier, sqflite, path_provider, intl, csv, and share_plus. Code follows a feature-oriented MVVM and Repository layout:
