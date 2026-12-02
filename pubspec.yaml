@@ -1,7 +1,7 @@
 name: lablog
 description: An offline-first engineering notebook.
 publish_to: none
-version: 2.4.0+14
+version: 2.5.0+15
 environment:
   sdk: '>=3.13.0 <4.0.0'
 dependencies:

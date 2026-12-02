@@ -7,11 +7,12 @@ LabLog is an offline-first engineering notebook for students and researchers. It
 ## Features
 
 - Dashboard totals, recent records, and quick experiment creation
-- Search by experiment title or subject; filter by status and sort by date or title
+- Search by experiment title, subject, or tag; filter by status or tag and sort by date or title
 - Structured experiment records with draft, ongoing, and completed statuses
 - Dated observation timeline with optional numeric measurements
 - Multiple named measurements per observation and experiment tags
-- Starter experiment templates and a persisted light/dark theme preference
+- Starter experiment templates and persisted light, dark, or system appearance
+- Selectable measurement history charts when multiple measurements are recorded
 - Setup photos attached to observations
 - CSV export with experiment and observation headers, saved in app documents and shared through Android's share sheet
 - Local SQLite persistence, cascading experiment deletion, and confirmed clear-all action
@@ -57,7 +58,7 @@ flutter analyze
 flutter test
 ```
 
-The tests cover model serialization, repository create/update/query/export/cascade-delete behavior against in-memory SQLite, and required-field validation in the new-experiment workflow.
+The tests cover model serialization, repository create/update/query/export/cascade-delete behavior against in-memory SQLite, required-field validation, tag-based experiment filtering, selectable measurement charts, and theme preference migration.
 
 ## Limitations
 
