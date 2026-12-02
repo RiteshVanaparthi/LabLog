@@ -179,7 +179,7 @@ class _ExperimentDetailScreenState extends State<ExperimentDetailScreen> {
               }
               return Column(
                 children: [
-                  _MeasurementHistory(items: items),
+                  MeasurementHistoryChart(items: items),
                   ...items.map((observation) {
                     final details = <String>[
                       if (observation.note?.isNotEmpty == true)
@@ -298,32 +298,78 @@ class _ExperimentDetailScreenState extends State<ExperimentDetailScreen> {
   );
 }
 
-class _MeasurementHistory extends StatelessWidget {
-  const _MeasurementHistory({required this.items});
+class MeasurementHistoryChart extends StatefulWidget {
+  const MeasurementHistoryChart({super.key, required this.items});
   final List<Observation> items;
 
   @override
+  State<MeasurementHistoryChart> createState() =>
+      _MeasurementHistoryChartState();
+}
+
+class _MeasurementHistoryChartState extends State<MeasurementHistoryChart> {
+  String? selectedName;
+
+  @override
   Widget build(BuildContext context) {
-    final series = <(DateTime, Measurement)>[];
-    for (final observation in items) {
+    final series = <String, List<(DateTime, Measurement)>>{};
+    for (final observation in widget.items) {
       for (final measurement in observation.measurements) {
-        series.add((DateTime.parse(observation.observedAt), measurement));
+        series.putIfAbsent(measurement.name, () => []).add((
+          DateTime.parse(observation.observedAt),
+          measurement,
+        ));
       }
     }
-    if (series.length < 2) return const SizedBox.shrink();
-    final name = series.first.$2.name;
-    final points = series.where((point) => point.$2.name == name).toList()
-      ..sort((a, b) => a.$1.compareTo(b.$1));
-    if (points.length < 2) return const SizedBox.shrink();
+    final eligibleSeries = Map.fromEntries(
+      series.entries.where((entry) => entry.value.length >= 2),
+    );
+    if (eligibleSeries.isEmpty) return const SizedBox.shrink();
+    final name = eligibleSeries.containsKey(selectedName)
+        ? selectedName!
+        : eligibleSeries.keys.first;
+    final points = eligibleSeries[name]!..sort((a, b) => a.$1.compareTo(b.$1));
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              '$name history',
-              style: const TextStyle(fontWeight: FontWeight.bold),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Flexible(
+                  child: Text(
+                    '$name history',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+                if (eligibleSeries.length > 1)
+                  SizedBox(
+                    width: 140,
+                    child: DropdownButton<String>(
+                      isExpanded: true,
+                      value: name,
+                      items: eligibleSeries.keys
+                          .map(
+                            (key) => DropdownMenuItem(
+                              value: key,
+                              child: Text(
+                                key,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (value) {
+                        if (value != null) setState(() => selectedName = value);
+                      },
+                    ),
+                  ),
+              ],
             ),
             const SizedBox(height: 12),
             SizedBox(
@@ -331,7 +377,7 @@ class _MeasurementHistory extends StatelessWidget {
               width: double.infinity,
               child: CustomPaint(
                 painter: _HistoryPainter(
-                  points.map((p) => p.$2.value).toList(),
+                  points.map((point) => point.$2.value).toList(),
                   Theme.of(context).colorScheme.primary,
                 ),
               ),
