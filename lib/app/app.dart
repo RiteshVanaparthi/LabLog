@@ -46,6 +46,26 @@ class LabLogApp extends StatelessWidget {
           seedColor: const Color(0xFF176B5B),
           brightness: Brightness.dark,
         ),
+        scaffoldBackgroundColor: const Color(0xFF101513),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFF101513),
+          surfaceTintColor: Colors.transparent,
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: const Color(0xFF1B2421),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: BorderSide.none,
+          ),
+        ),
+        cardTheme: CardThemeData(
+          color: const Color(0xFF1B2421),
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+        ),
       ),
       themeMode: theme.mode,
       home: Consumer<ExperimentViewModel>(
