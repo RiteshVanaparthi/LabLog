@@ -15,15 +15,26 @@ class ExperimentListScreen extends StatefulWidget {
 class _ExperimentListScreenState extends State<ExperimentListScreen> {
   String query = '';
   String status = 'all';
+  String tag = 'all';
   String sort = 'recent';
 
   @override
   Widget build(BuildContext context) {
+    final tags =
+        widget.vm.items.expand((experiment) => experiment.tags).toSet().toList()
+          ..sort();
     var items = widget.vm.items.where((experiment) {
+      final normalizedQuery = query.toLowerCase();
       final matchesQuery =
-          experiment.title.toLowerCase().contains(query.toLowerCase()) ||
-          experiment.subject.toLowerCase().contains(query.toLowerCase());
-      return matchesQuery && (status == 'all' || experiment.status == status);
+          experiment.title.toLowerCase().contains(normalizedQuery) ||
+          experiment.subject.toLowerCase().contains(normalizedQuery) ||
+          experiment.tags.any(
+            (value) => value.toLowerCase().contains(normalizedQuery),
+          );
+      final matchesTag = tag == 'all' || experiment.tags.contains(tag);
+      return matchesQuery &&
+          matchesTag &&
+          (status == 'all' || experiment.status == status);
     }).toList();
     if (sort == 'title') {
       items.sort(
@@ -65,6 +76,25 @@ class _ExperimentListScreenState extends State<ExperimentListScreen> {
                   .toList(),
             ),
           ),
+          if (tags.isNotEmpty)
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                children: ['all', ...tags]
+                    .map(
+                      (value) => Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: ChoiceChip(
+                          label: Text(value == 'all' ? 'All tags' : value),
+                          selected: tag == value,
+                          onSelected: (_) => setState(() => tag = value),
+                        ),
+                      ),
+                    )
+                    .toList(),
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
             child: DropdownButtonFormField<String>(
