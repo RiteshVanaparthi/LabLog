@@ -51,11 +51,44 @@ class SettingsScreen extends StatelessWidget {
           ),
         ),
         Consumer<ThemeController>(
-          builder: (context, theme, _) => SwitchListTile(
-            title: const Text('Dark theme'),
-            secondary: const Icon(Icons.dark_mode_outlined),
-            value: theme.mode == ThemeMode.dark,
-            onChanged: theme.setDark,
+          builder: (context, theme, _) => Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.brightness_6_outlined),
+                    title: Text('Appearance'),
+                  ),
+                  Center(
+                    child: SegmentedButton<ThemeMode>(
+                      segments: const [
+                        ButtonSegment(
+                          value: ThemeMode.light,
+                          icon: Icon(Icons.light_mode_outlined),
+                          label: Text('Light'),
+                        ),
+                        ButtonSegment(
+                          value: ThemeMode.system,
+                          icon: Icon(Icons.settings_suggest_outlined),
+                          label: Text('System'),
+                        ),
+                        ButtonSegment(
+                          value: ThemeMode.dark,
+                          icon: Icon(Icons.dark_mode_outlined),
+                          label: Text('Dark'),
+                        ),
+                      ],
+                      selected: {theme.mode},
+                      onSelectionChanged: (selection) =>
+                          theme.setMode(selection.first),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
         const Card(
@@ -63,7 +96,7 @@ class SettingsScreen extends StatelessWidget {
             leading: Icon(Icons.menu_book_outlined),
             title: Text('LabLog'),
             subtitle: Text(
-              'Offline-first engineering notebook · Version 2.4.0',
+              'Offline-first engineering notebook · Version 2.5.0',
             ),
           ),
         ),
