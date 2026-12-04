@@ -4,7 +4,7 @@
 
 LabLog is an offline-first engineering notebook for students and researchers. It stores structured experiments and dated observations locally on Android so notes remain available without a network connection.
 
-## Features
+## Features 
 
 - Dashboard totals, recent records, and quick experiment creation
 - Search by experiment title, subject, or tag; filter by status or tag and sort by date or title
